@@ -14,6 +14,11 @@ export interface CatalogProduct {
   description: string
   imageUrl: string | null
   art: string
+  nameKk?: string
+  categoryKk?: string
+  descriptionKk?: string
+  ingredientsKk?: string | null
+  shortDescriptionKk?: string
 }
 
 export interface CatalogSource {
@@ -21,16 +26,18 @@ export interface CatalogSource {
   getCategories(): Promise<string[]>
 }
 
-export const catalogCategories = ['Вся продукция', 'Варёные', 'Полукопчёные', 'Сырокопчёные', 'Деликатесы']
+export const catalogCategories = ['Вся продукция', 'Колбасные изделия', 'Полуфабрикаты']
 
 // Демонстрационные карточки. Значения неизвестных полей остаются пустыми.
 export const demoProducts: CatalogProduct[] = [
-  { id: 'product-01', number: '01', name: 'Колбаса варёная', category: 'Варёные', price: null, ingredients: null, shortDescription: 'Подробное описание продукта готовится.', description: 'Карточка продукции готовится к публикации. Точный состав, описание и цена будут добавлены после подтверждения данных.', imageUrl: null, art: 'art-warm' },
-  { id: 'product-02', number: '02', name: 'Колбаса полукопчёная', category: 'Полукопчёные', price: null, ingredients: null, shortDescription: 'Подробное описание продукта готовится.', description: 'Карточка продукции готовится к публикации. Точный состав, описание и цена будут добавлены после подтверждения данных.', imageUrl: null, art: 'art-ruby' },
-  { id: 'product-03', number: '03', name: 'Колбаса сырокопчёная', category: 'Сырокопчёные', price: null, ingredients: null, shortDescription: 'Подробное описание продукта готовится.', description: 'Карточка продукции готовится к публикации. Точный состав, описание и цена будут добавлены после подтверждения данных.', imageUrl: null, art: 'art-dark' },
-  { id: 'product-04', number: '04', name: 'Сосиски', category: 'Варёные', price: null, ingredients: null, shortDescription: 'Подробное описание продукта готовится.', description: 'Карточка продукции готовится к публикации. Точный состав, описание и цена будут добавлены после подтверждения данных.', imageUrl: null, art: 'art-cream' },
-  { id: 'product-05', number: '05', name: 'Мясной деликатес', category: 'Деликатесы', price: null, ingredients: null, shortDescription: 'Подробное описание продукта готовится.', description: 'Карточка продукции готовится к публикации. Точный состав, описание и цена будут добавлены после подтверждения данных.', imageUrl: null, art: 'art-olive' },
-  { id: 'product-06', number: '06', name: 'Колбаса полукопчёная', category: 'Полукопчёные', price: null, ingredients: null, shortDescription: 'Подробное описание продукта готовится.', description: 'Карточка продукции готовится к публикации. Точный состав, описание и цена будут добавлены после подтверждения данных.', imageUrl: null, art: 'art-clay' },
+  { id: 'product-01', number: '01', name: 'Фрикадельки', nameKk: 'Ет түйіршіктері', category: 'Полуфабрикаты', categoryKk: 'Жартылай фабрикаттар', price: '2 135 ₸', ingredients: null, shortDescription: 'Из говядины · 500 г', shortDescriptionKk: 'Сиыр етінен · 500 г', description: 'На карточке указано: из говядины, 500 г. Полный состав на изображении не читается.', descriptionKk: 'Карточкада сиыр етінен жасалғаны және 500 г екені көрсетілген. Толық құрамы анық оқылмайды.', imageUrl: '/products/01-frikadelki.jpeg', art: 'art-warm' },
+  { id: 'product-02', number: '02', name: 'Котлеты', nameKk: 'Котлеттер', category: 'Полуфабрикаты', categoryKk: 'Жартылай фабрикаттар', price: '3 405 ₸', ingredients: null, shortDescription: 'Из говядины · 800 г', shortDescriptionKk: 'Сиыр етінен · 800 г', description: 'На карточке указано: из говядины, 800 г. Полный состав на изображении не читается.', descriptionKk: 'Карточкада сиыр етінен жасалғаны және 800 г екені көрсетілген. Толық құрамы анық оқылмайды.', imageUrl: '/products/02-kotlety.jpeg', art: 'art-ruby' },
+  { id: 'product-03', number: '03', name: 'Пельмени', nameKk: 'Тұшпара', category: 'Полуфабрикаты', categoryKk: 'Жартылай фабрикаттар', price: '1 225 ₸', ingredients: null, shortDescription: 'Из говядины · 350 г', shortDescriptionKk: 'Сиыр етінен · 350 г', description: 'На карточке указано: из говядины, 350 г. Полный состав на изображении не читается.', descriptionKk: 'Карточкада сиыр етінен жасалғаны және 350 г екені көрсетілген. Толық құрамы анық оқылмайды.', imageUrl: '/products/03-tushpara.jpeg', art: 'art-cream' },
+  { id: 'product-04', number: '04', name: 'Тефтели', nameKk: 'Ет домалақтары', category: 'Полуфабрикаты', categoryKk: 'Жартылай фабрикаттар', price: '4 210 ₸', ingredients: null, shortDescription: 'Из говядины · цена за килограмм', shortDescriptionKk: 'Сиыр етінен · килограмының бағасы', description: 'На карточке указано: из говядины; цена указана за килограмм. Полный состав не читается.', descriptionKk: 'Карточкада сиыр етінен жасалғаны және бағасы килограмына екені көрсетілген. Толық құрамы анық оқылмайды.', imageUrl: '/products/04-tefteli.jpeg', art: 'art-dark' },
+  { id: 'product-05', number: '05', name: 'Голубцы', nameKk: 'Орамжапырақ орамасы', category: 'Полуфабрикаты', categoryKk: 'Жартылай фабрикаттар', price: '2 000 ₸', ingredients: null, shortDescription: 'Из говядины · 800 г', shortDescriptionKk: 'Сиыр етінен · 800 г', description: 'На карточке указано: из говядины, 800 г. Полный состав на изображении не читается.', descriptionKk: 'Карточкада сиыр етінен жасалғаны және 800 г екені көрсетілген. Толық құрамы анық оқылмайды.', imageUrl: '/products/05-golubtsy.jpeg', art: 'art-olive' },
+  { id: 'product-06', number: '06', name: 'Колбаса «Чесночная»', nameKk: '«Сарымсақты» шұжығы', category: 'Колбасные изделия', categoryKk: 'Шұжық өнімдері', price: null, ingredients: null, shortDescription: 'Цена и состав уточняются.', description: 'Название прочитано с этикетки. Состав и цена на фото неразборчивы.', descriptionKk: 'Атауы жапсырмадан оқылды. Құрамы мен бағасы суреттен анық көрінбейді.', imageUrl: '/products/06-chesnochnaya.jpeg', art: 'art-clay' },
+  { id: 'product-07', number: '07', name: 'Колбаса «Дастархан»', nameKk: '«Дастархан» шұжығы', category: 'Колбасные изделия', categoryKk: 'Шұжық өнімдері', price: null, ingredients: null, shortDescription: 'Цена уточняется.', description: 'На этикетке указано название «Дастархан». Состав слишком мелкий на фото и требует уточнения.', descriptionKk: 'Жапсырмада «Дастархан» атауы көрсетілген. Құрамы суретте тым ұсақ.', imageUrl: '/products/07-dastarkhan.jpeg', art: 'art-ruby' },
+  { id: 'product-08', number: '08', name: 'Колбаса «Асала Премиум»', nameKk: '«Асала Премиум» шұжығы', category: 'Колбасные изделия', categoryKk: 'Шұжық өнімдері', price: null, ingredients: null, shortDescription: 'Цена уточняется.', description: 'Название прочитано с этикетки. Состав слишком мелкий на фото и требует уточнения.', descriptionKk: 'Атауы жапсырмадан оқылды. Құрамы суретте тым ұсақ.', imageUrl: '/products/08-asala-premium.jpeg', art: 'art-olive' },
 ]
 
 /** Локальный адаптер для демонстрационной версии. */
