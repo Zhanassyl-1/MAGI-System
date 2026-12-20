@@ -1,3 +1,4 @@
 [2026-12-20T07:27:39Z] [PR_MERGED] PR #1 ('feat(frontend): add Russian sausage product catalog') by @Zhanassyl-1 from feature/magi-core merged into main
 [2026-12-20T07:30:42Z] [PR_MERGED] PR #2 ('fix(vercel): build catalog from repository root') by @Zhanassyl-1 from fix/vercel-frontend-root merged into main
 [2026-12-20T07:53:29Z] [PR_MERGED] PR #3 ('feat(frontend): add Balqantau products and language switch') by @Zhanassyl-1 from frontend/catalog-data-bilingual merged into main
+[2026-12-20T08:35:41Z] [PR_MERGED] PR #4 ('feat(frontend): prepare editable Google Sheets catalog') by @Zhanassyl-1 from frontend/google-sheets-catalog merged into main
