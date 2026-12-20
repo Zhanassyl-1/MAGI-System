@@ -66,22 +66,50 @@ export async function loadCatalog(): Promise<CatalogProduct[]> {
  * через VITE_CATALOG_CSV_URL после публикации таблицы для чтения.
  */
 export function parseCatalogCsv(csv: string): CatalogProduct[] {
-  const rows = csv.trim().split(/\r?\n/).map((row) => row.split(',').map((cell) => cell.trim().replace(/^"|"$/g, '')))
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ''
+  let quoted = false
+  for (let index = 0; index < csv.length; index += 1) {
+    const char = csv[index]
+    if (char === '"' && quoted && csv[index + 1] === '"') { cell += '"'; index += 1 }
+    else if (char === '"') quoted = !quoted
+    else if (char === ',' && !quoted) { row.push(cell.trim()); cell = '' }
+    else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && csv[index + 1] === '\n') index += 1
+      row.push(cell.trim()); cell = ''
+      if (row.some((value) => value.length > 0)) rows.push(row)
+      row = []
+    } else cell += char
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row) }
   if (rows.length < 2) return []
   const [headers, ...values] = rows
+  const normalize = (value: string) => value.toLocaleLowerCase('ru').replace(/[^а-яёa-z0-9]/gi, '')
+  const aliases: Record<string, string[]> = {
+    id: ['код', 'id'], name: ['названиерус', 'названиеру', 'название', 'name'], nameKk: ['названиказ', 'названиекз', 'namekk'],
+    category: ['категориярус', 'категорияру', 'категория', 'category'], categoryKk: ['категорияказ', 'категориякз', 'categorykk'],
+    price: ['цена', 'price'], ingredients: ['составрус', 'составру', 'состав', 'ingredients'], ingredientsKk: ['составказ', 'составкз', 'ingredientskk'],
+    description: ['описаниерус', 'описаниеру', 'описание', 'description'], descriptionKk: ['описаниеказ', 'описаниекз', 'descriptionkk'],
+    shortDescription: ['короткорус', 'короткору', 'краткорус', 'shortdescription'], shortDescriptionKk: ['короткоказ', 'короткокз', 'краткоказ', 'shortdescriptionkk'],
+    imageUrl: ['фотопубличнаяссылка', 'ссылканафото', 'фото', 'imageurl'],
+  }
+  const fields = Object.fromEntries(Object.entries(aliases).map(([field, names]) => [field, headers.findIndex((header) => names.includes(normalize(header)))]))
+  const localImages: Record<string, string> = { 'product-01': '/products/01-frikadelki.jpeg', 'product-02': '/products/02-kotlety.jpeg', 'product-03': '/products/03-tushpara.jpeg', 'product-04': '/products/04-tefteli.jpeg', 'product-05': '/products/05-golubtsy.jpeg', 'product-06': '/products/06-chesnochnaya.jpeg', 'product-07': '/products/07-dastarkhan.jpeg', 'product-08': '/products/08-asala-premium.jpeg' }
+  const valueAt = (cells: string[], field: string) => {
+    const column = fields[field]
+    return typeof column === 'number' && column >= 0 ? (cells[column] ?? '').trim() : ''
+  }
   return values.map((cells, index) => {
-    const record = Object.fromEntries(headers.map((header, column) => [header, cells[column] ?? '']))
+    const id = valueAt(cells, 'id') || `product-${String(index + 1).padStart(2, '0')}`
     return {
-      id: record.id || `product-${index + 1}`,
-      number: record.number || String(index + 1).padStart(2, '0'),
-      name: record.name || 'Название уточняется',
-      category: record.category || 'Другое',
-      price: record.price || null,
-      ingredients: record.ingredients || null,
-      shortDescription: record.shortDescription || 'Описание уточняется.',
-      description: record.description || 'Описание уточняется.',
-      imageUrl: record.imageUrl || null,
-      art: record.art || 'art-warm',
+      id, number: String(index + 1).padStart(2, '0'),
+      name: valueAt(cells, 'name') || 'Название уточняется', nameKk: valueAt(cells, 'nameKk') || undefined,
+      category: valueAt(cells, 'category') || 'Другое', categoryKk: valueAt(cells, 'categoryKk') || undefined,
+      price: valueAt(cells, 'price') || null, ingredients: valueAt(cells, 'ingredients') || null, ingredientsKk: valueAt(cells, 'ingredientsKk') || null,
+      shortDescription: valueAt(cells, 'shortDescription') || 'Описание уточняется.', shortDescriptionKk: valueAt(cells, 'shortDescriptionKk') || undefined,
+      description: valueAt(cells, 'description') || 'Описание уточняется.', descriptionKk: valueAt(cells, 'descriptionKk') || undefined,
+      imageUrl: valueAt(cells, 'imageUrl') || localImages[id] || null, art: demoProducts[index]?.art ?? 'art-warm',
     }
   })
 }
