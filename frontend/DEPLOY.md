@@ -2,7 +2,20 @@
 
 Сайт — статическое React-приложение. Для работы каталога и отправки заказа в WhatsApp отдельный сервер не требуется. Исходный код остаётся в GitHub, а хостинг собирает папку `frontend`.
 
-## Вариант без Vercel: Cloudflare Pages
+## Cloudflare Workers Builds
+
+Подходит, если Cloudflare запускает `npx wrangler preview`, как в логах сборки. В `frontend/wrangler.jsonc` указаны статические файлы из `dist` и обязательный блок `previews`.
+
+В настройках Worker задайте:
+
+- Root directory: `frontend`
+- Build command: `npm run build`
+- Preview deploy command: `npx wrangler preview`
+- Production deploy command: `npx wrangler deploy`
+
+Команда `wrangler preview` создаёт адрес для просмотра изменений; постоянный production-адрес публикует `wrangler deploy`. После изменения настроек запустите сборку заново.
+
+## Вариант через Cloudflare Pages
 
 1. В Cloudflare откройте **Workers & Pages → Create application → Pages → Connect to Git** и выберите репозиторий `MAGI-System`.
 2. Укажите production branch `main`.
