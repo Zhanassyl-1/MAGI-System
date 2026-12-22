@@ -3,7 +3,7 @@ import { demoProducts, loadCatalog, type CatalogProduct } from './services/catal
 
 type Language = 'ru' | 'kk'
 type Cart = Record<string, number>
-const whatsappNumber = '77019247108'
+const whatsappNumber = '77085192621'
 
 const labels = {
   ru: { catalog: 'Каталог', allProducts: 'Вся продукция', about: 'О бренде', contact: 'Контакты', intro: 'КАТАЛОГ ПРОДУКЦИИ', titleA: 'Вкус,', titleB: 'который', titleC: 'сближает.', introText: 'Продукция Balqantau — отборные вкусы для вашего стола.', show: 'Смотреть каталог', collection: 'КОЛЛЕКЦИЯ ПРОДУКЦИИ', ourProducts: 'НАША ПРОДУКЦИЯ', collectionTitle: 'Ассортимент Balqantau.', collectionNote: 'Состав — по данным владельца. Цены колбас ориентировочные.', search: 'Найти продукт', product: 'ТОВАР', priceUnknown: 'Цена уточняется', ingredients: 'Состав', ingredientsUnknown: 'Уточняется', category: 'Категория', details: 'Состав и наличие уточняются.', buy: 'Купить через WhatsApp', writeSeller: 'Написать продавцу', noNumber: 'Номер WhatsApp пока не добавлен', aboutTitle: 'Balqantau', aboutText: 'Каталог продукции бренда Balqantau.', ask: 'Связаться по ассортименту', question: 'По вашему запросу ничего не найдено.', footer: 'КАТАЛОГ ПРОДУКЦИИ BALQANTAU', add: 'В корзину', added: 'Добавлено в корзину', goBasket: 'Открыть корзину', basket: 'Корзина', empty: 'Корзина пока пуста', emptyHint: 'Добавьте товары из каталога, чтобы собрать заказ.', quantity: 'Количество', clear: 'Очистить', total: 'Предварительная сумма', checkout: 'Отправить заказ продавцу', checkoutHint: 'Откроется WhatsApp с подготовленным списком. Проверьте и нажмите «Отправить».', sellerMissing: 'Для заказа нужен номер WhatsApp продавца.', kaspiHint: 'После подтверждения заказа продавец отправит реквизиты Kaspi. Оплата и подтверждение проходят напрямую между вами.', remove: 'Убрать товар', price: 'Цена', approx: 'Цены со знаком ≈ предварительные; продавец подтвердит итог.' },
@@ -47,9 +47,16 @@ function money(value: number) {
   return `${new Intl.NumberFormat('ru-RU').format(value)} ₸`
 }
 
-function Header({ language, setLanguage, onCatalog, onBasket, count }: { language: Language; setLanguage: (language: Language) => void; onCatalog: () => void; onBasket: () => void; count: number }) {
+function Header({ language, setLanguage, onCatalog, onBasket, count }: { language: Language; setLanguage: (language: Language) => void; onCatalog: () => void; onBasket: () => void; count: string }) {
   const text = labels[language]
   return <header className="site-header"><a className="brand" href="#главная" aria-label="Balqantau"><img className="brand-logo" src="/brand/balqantau-logo.jpeg" alt="Логотип Balqantau"/><span><strong>BALQANTAU</strong><small>{language === 'kk' ? 'ТАБИҒИ ӨНІМ' : 'НАТУРАЛЬНЫЙ ПРОДУКТ'}</small></span></a><nav className="header-nav" aria-label="Навигация"><a href="#каталог" onClick={onCatalog}>{text.catalog}</a><a href="#о-мануфактуре">{text.about}</a><a href="#контакты">{text.contact}</a></nav><div className="header-actions"><div className="language-switch" aria-label="Выбор языка"><button aria-pressed={language === 'kk'} onClick={() => setLanguage('kk')}>ҚАЗ</button><i>/</i><button aria-pressed={language === 'ru'} onClick={() => setLanguage('ru')}>РУС</button></div><button className="header-cart" onClick={onBasket}><Icon name="cart" size={18}/><span>{text.basket}</span><b>{count}</b></button></div><a className="mobile-catalog-link" href="#каталог" onClick={onCatalog} aria-label={text.catalog}><Icon name="menu"/></a></header>
+}
+
+function FloatingBasket({ language, count, onBasket }: { language: Language; count: string; onBasket: () => void }) {
+  const label = language === 'kk' ? 'Себет' : 'Корзина'
+  return <button className="floating-basket" onClick={onBasket} aria-label={`${label}: ${count}`}>
+    <Icon name="cart" size={21}/><span>{label}</span><b>{count}</b>
+  </button>
 }
 
 function ProductImage({ product, language, large = false }: { product: CatalogProduct; language: Language; large?: boolean }) {
@@ -98,7 +105,8 @@ export default function App() {
   const [cart, setCart] = useState<Cart>(() => { try { return JSON.parse(localStorage.getItem('balqantau-basket') ?? '{}') as Cart } catch { return {} } })
   const text = labels[language]
   const categoryOptions = useMemo(() => [{ ru: 'Вся продукция', kk: 'Барлық өнім' }, ...Array.from(new Map(products.map((product) => [product.category, { ru: product.category, kk: product.categoryKk ?? product.category }])).values())], [products])
-  const cartCount = Object.values(cart).filter((quantity) => quantity > 0).length
+  const cartCount = Object.values(cart).reduce((total, quantity) => total + Math.max(0, quantity), 0)
+  const cartCountLabel = new Intl.NumberFormat(language === 'kk' ? 'kk-KZ' : 'ru-RU', { maximumFractionDigits: 1 }).format(cartCount)
   useEffect(() => { void loadCatalog().then(setProducts) }, [])
   useEffect(() => { localStorage.setItem('balqantau-basket', JSON.stringify(cart)) }, [cart])
   useEffect(() => {
@@ -119,14 +127,15 @@ export default function App() {
   function changeQuantity(id: string, delta: number) { setCart((current) => { const quantity = (current[id] ?? 0) + delta; if (quantity <= 0) { const next = { ...current }; delete next[id]; return next } return { ...current, [id]: quantity } }) }
 
   return <>
-    <Header language={language} setLanguage={setLanguage} onCatalog={() => setCategory('Вся продукция')} onBasket={() => setBasketOpen(true)} count={cartCount}/>
+    <Header language={language} setLanguage={setLanguage} onCatalog={() => setCategory('Вся продукция')} onBasket={() => setBasketOpen(true)} count={cartCountLabel}/>
+    <FloatingBasket language={language} count={cartCountLabel} onBasket={() => setBasketOpen(true)}/>
     <main>
       <section className="hero" id="главная"><div className="hero-text"><div className="eyebrow"><span/> {text.intro}</div><h1>{text.titleA}<br/>{text.titleB} <em>{text.titleC}</em></h1><p>{text.introText}</p><a href="#каталог" className="button light-button">{text.show} <Icon name="arrow" size={18}/></a><div className="hero-footnote"><span>01 — 08</span><i/>{text.collection}</div></div><div className="hero-still-life" aria-label="Balqantau"><div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/><div className="hero-stamp">B<br/>Q</div><img className="hero-product-photo" src="/products/08-asadal.jpeg" alt="Колбаса Balqantau Асадал Премиум"/><div className="hero-label"><span>BALQANTAU<br/>{language === 'kk' ? 'ТАБИҒИ ӨНІМ' : 'НАТУРАЛЬНЫЙ ПРОДУКТ'}</span><i/></div><span className="hero-side-note">{language === 'kk' ? 'ДӘМ · ӨНІМ · САПА' : 'ВКУС · ПРОДУКТ · КАЧЕСТВО'}</span></div><span className="hero-index">BALQANTAU / 2026</span></section>
       <section className="catalog section-wrap" id="каталог"><div className="section-top"><div><div className="eyebrow muted"><span/> {text.ourProducts}</div><h2>{text.collectionTitle}</h2></div><p>{text.collectionNote}</p></div><div className="catalog-toolbar"><div className="category-list" aria-label={text.category}>{categoryOptions.map((item) => <button key={item.ru} onClick={() => setCategory(item.ru)} className={category === item.ru ? 'category-chip active' : 'category-chip'} aria-pressed={category === item.ru}>{language === 'kk' ? item.kk : item.ru}</button>)}</div><label className="search-box"><Icon name="search" size={18}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={text.search} aria-label={text.search}/></label></div><div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} language={language} text={text} onSelect={() => setSelected(product)} onAdd={() => addToCart(product.id)}/>)}{visibleProducts.length === 0 && <div className="empty-state">{text.question}</div>}</div><div className="catalog-note"><span><Icon name="leaf" size={18}/> {text.collectionNote}</span><a href="#контакты">{text.contact} <Icon name="arrow" size={15}/></a></div></section>
       <section className="manifesto" id="о-мануфактуре"><div className="manifesto-mark">B<span>·</span>Q</div><div><div className="eyebrow"><span/> {text.about}</div><h2>{text.aboutTitle}</h2><p>{text.aboutText}</p></div><span className="manifesto-side">BALQANTAU<br/>{language === 'kk' ? 'ТАБИҒИ ӨНІМ' : 'НАТУРАЛЬНЫЙ ПРОДУКТ'}</span></section>
       <section className="contact-strip" id="контакты"><div><div className="eyebrow muted"><span/> {text.contact}</div><h2>{text.ask}</h2></div><a className="contact-link" href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(language === 'kk' ? 'Сәлеметсіз бе! Өнімдер ассортименті туралы сұрағым бар.' : 'Здравствуйте! Хочу уточнить ассортимент продукции.')}`} target="_blank" rel="noreferrer"><span>{text.writeSeller}</span><Icon name="arrow" size={18}/></a></section>
     </main>
-    <footer className="site-footer"><a className="brand footer-brand" href="#главная"><img className="brand-logo" src="/brand/balqantau-logo.jpeg" alt="Логотип Balqantau"/><span><strong>BALQANTAU</strong><small>{language === 'kk' ? 'ТАБИҒИ ӨНІМ' : 'НАТУРАЛЬНЫЙ ПРОДУКТ'}</small></span></a><span>{text.footer}</span><button className="footer-basket" onClick={() => setBasketOpen(true)}><Icon name="cart" size={16}/>{text.basket} · {cartCount}</button><span>© 2026</span></footer>
+    <footer className="site-footer"><a className="brand footer-brand" href="#главная"><img className="brand-logo" src="/brand/balqantau-logo.jpeg" alt="Логотип Balqantau"/><span><strong>BALQANTAU</strong><small>{language === 'kk' ? 'ТАБИҒИ ӨНІМ' : 'НАТУРАЛЬНЫЙ ПРОДУКТ'}</small></span></a><span>{text.footer}</span><button className="footer-basket" onClick={() => setBasketOpen(true)}><Icon name="cart" size={16}/>{text.basket} · {cartCountLabel}</button><span>© 2026</span></footer>
     {selected && <ProductDialog product={selected} language={language} text={text} onClose={() => setSelected(null)} onAdd={() => { addToCart(selected.id); setSelected(null) }}/>}
     {basketOpen && <BasketPanel products={products} cart={cart} language={language} text={text} onClose={() => setBasketOpen(false)} onChange={changeQuantity} onClear={() => setCart({})}/>}
     {addedNotice && <div className="cart-toast" role="status" aria-live="polite"><span>{addedNotice}</span><button onClick={() => { setBasketOpen(true); setAddedNotice('') }}>{text.goBasket} <Icon name="arrow" size={15}/></button></div>}
