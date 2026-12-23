@@ -1,7 +1,6 @@
 /**
- * Единый источник каталога. Сейчас данные локальные; компонентам не важно,
- * откуда они пришли. Для Google Sheets достаточно добавить адаптер,
- * преобразующий строки опубликованной таблицы в CatalogProduct.
+ * Единый формат каталога для интерфейса. Основной источник — Google Sheets
+ * через Worker; локальные карточки нужны только как запасной вариант API.
  */
 export interface CatalogProduct {
   id: string
@@ -13,6 +12,8 @@ export interface CatalogProduct {
   shortDescription: string
   description: string
   imageUrl: string | null
+  weightOrUnit?: string | null
+  weightOrUnitKk?: string | null
   inStock?: boolean
   art: string
   nameKk?: string
@@ -53,8 +54,11 @@ export async function loadCatalog(): Promise<CatalogProduct[]> {
     const response = await fetch('/api/products')
     if (!response.ok) throw new Error('Не удалось загрузить каталог')
     const products = await response.json() as Array<{
-      id?: string; name?: string; price?: string | number | null; composition?: string | null
-      image_url?: string | null; in_stock?: boolean | string | number; category?: string
+      id?: string; name?: string; name_kk?: string; category?: string; category_kk?: string
+      weight_or_unit?: string | null; weight_or_unit_kk?: string | null; price?: string | number | null
+      composition?: string | null; composition_kk?: string | null; image_url?: string | null
+      in_stock?: boolean | string | number; description?: string | null; description_kk?: string | null
+      short_description?: string | null; short_description_kk?: string | null
     }>
     if (!Array.isArray(products) || products.length === 0) throw new Error('Каталог пуст')
     const stockValue = (value: typeof products[number]['in_stock']) => value === true || value === 1 || /^(true|1|yes|да|в наличии)$/i.test(String(value ?? ''))
@@ -62,11 +66,18 @@ export async function loadCatalog(): Promise<CatalogProduct[]> {
       id: item.id || `product-${String(index + 1).padStart(2, '0')}`,
       number: String(index + 1).padStart(2, '0'),
       name: item.name || 'Название уточняется',
+      nameKk: item.name_kk || undefined,
       category: item.category || 'Другое',
+      categoryKk: item.category_kk || undefined,
+      weightOrUnit: item.weight_or_unit || null,
+      weightOrUnitKk: item.weight_or_unit_kk || undefined,
       price: item.price == null || item.price === '' ? null : String(item.price),
       ingredients: item.composition || null,
-      shortDescription: item.composition || 'Описание уточняется.',
-      description: item.composition || 'Описание уточняется.',
+      ingredientsKk: item.composition_kk || undefined,
+      shortDescription: item.short_description || item.weight_or_unit || 'Описание уточняется.',
+      shortDescriptionKk: item.short_description_kk || undefined,
+      description: item.description || item.composition || 'Описание уточняется.',
+      descriptionKk: item.description_kk || undefined,
       imageUrl: item.image_url || null,
       inStock: stockValue(item.in_stock),
       art: demoProducts[index]?.art ?? 'art-warm',
