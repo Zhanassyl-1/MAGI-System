@@ -13,6 +13,7 @@ export interface CatalogProduct {
   shortDescription: string
   description: string
   imageUrl: string | null
+  inStock?: boolean
   art: string
   nameKk?: string
   categoryKk?: string
@@ -46,24 +47,38 @@ export const localCatalogSource: CatalogSource = {
   async getCategories() { return catalogCategories },
 }
 
-/** Публичная таблица читается напрямую по опубликованному адресу CSV. */
+/** Каталог загружается через Worker; при недоступности API оставляем локальные товары. */
 export async function loadCatalog(): Promise<CatalogProduct[]> {
-  const csvUrl = import.meta.env.VITE_CATALOG_CSV_URL
-  if (!csvUrl) return localCatalogSource.getProducts()
   try {
-    const response = await fetch(csvUrl)
+    const response = await fetch('/api/products')
     if (!response.ok) throw new Error('Не удалось загрузить каталог')
-    return parseCatalogCsv(await response.text())
+    const products = await response.json() as Array<{
+      id?: string; name?: string; price?: string | number | null; composition?: string | null
+      image_url?: string | null; in_stock?: boolean | string | number; category?: string
+    }>
+    if (!Array.isArray(products) || products.length === 0) throw new Error('Каталог пуст')
+    const stockValue = (value: typeof products[number]['in_stock']) => value === true || value === 1 || /^(true|1|yes|да|в наличии)$/i.test(String(value ?? ''))
+    return products.map((item, index) => ({
+      id: item.id || `product-${String(index + 1).padStart(2, '0')}`,
+      number: String(index + 1).padStart(2, '0'),
+      name: item.name || 'Название уточняется',
+      category: item.category || 'Другое',
+      price: item.price == null || item.price === '' ? null : String(item.price),
+      ingredients: item.composition || null,
+      shortDescription: item.composition || 'Описание уточняется.',
+      description: item.composition || 'Описание уточняется.',
+      imageUrl: item.image_url || null,
+      inStock: stockValue(item.in_stock),
+      art: demoProducts[index]?.art ?? 'art-warm',
+    }))
   } catch {
     return localCatalogSource.getProducts()
   }
 }
 
 /**
- * Задел для таблицы: заголовки листа должны соответствовать ключам
- * CatalogProduct (id, number, name, category, price, ingredients,
- * shortDescription, description, imageUrl, art). URL листа можно передать
- * через VITE_CATALOG_CSV_URL после публикации таблицы для чтения.
+ * Парсер оставлен для преобразования CSV в клиентских сценариях и принимает
+ * опубликованные русские и английские заголовки таблицы.
  */
 export function parseCatalogCsv(csv: string): CatalogProduct[] {
   const rows: string[][] = []

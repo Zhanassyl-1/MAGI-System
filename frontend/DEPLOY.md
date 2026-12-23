@@ -1,6 +1,21 @@
 # Публикация сайта Balqantau
 
-Сайт — статическое React-приложение. Для работы каталога и отправки заказа в WhatsApp отдельный сервер не требуется. Исходный код остаётся в GitHub, а хостинг собирает папку `frontend`.
+Сайт — React-приложение со статическими файлами и API каталога на Cloudflare Worker. Исходный код остаётся в GitHub, сборка создаёт папку `frontend/dist`.
+
+## Cloudflare Workers Builds
+
+Подходит, если Cloudflare запускает `npx wrangler preview`, как в логах сборки. В `frontend/wrangler.jsonc` уже указаны статические файлы из `dist` и обязательный блок `previews`.
+
+В настройках Worker задайте:
+
+- Root directory: `frontend`
+- Build command: `npm run build`
+- Preview deploy command: `npx wrangler preview`
+- Production deploy command: `npx wrangler deploy`
+
+Команда `wrangler preview` создаёт адрес для просмотра изменений; постоянный production-адрес публикует `wrangler deploy`. После изменения настроек запустите сборку заново.
+
+Для Google Sheets опубликуйте лист как CSV и задайте Worker variable `GOOGLE_SHEETS_CSV_URL` со ссылкой CSV (Settings → Variables and Secrets). Worker читает её только на сервере, а `/api/products` кэширует ответ на 5 минут. Если переменная не задана или таблица недоступна, API отдаёт встроенный каталог.
 
 ## Cloudflare Workers Builds
 
@@ -23,7 +38,7 @@
    - Root directory: `frontend`
    - Build command: `npm run build`
    - Build output directory: `dist`
-4. Если каталог подключён к Google Sheets, добавьте переменную `VITE_CATALOG_CSV_URL` со ссылкой CSV. Если переменная не задана, сайт использует каталог из проекта.
+4. Интеграция `/api/products` рассчитана на Cloudflare Worker из раздела выше; для Pages потребуется отдельная Pages Function. На Pages без функции фронтенд сохранит встроенный каталог.
 5. Запустите первое production-развёртывание. Cloudflare выдаст адрес вида `имя.pages.dev`.
 
 ## Свой домен
